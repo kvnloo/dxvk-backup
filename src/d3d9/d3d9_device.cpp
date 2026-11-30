@@ -1375,6 +1375,11 @@ namespace dxvk {
       if (unlikely(!dstIsSurface && !dstHasAttachmentUsage))
         return D3DERR_INVALIDCALL;
     } else {
+      bool overlapsH = blitInfo.srcOffsets[0].x < blitInfo.dstOffsets[1].x && blitInfo.srcOffsets[1].x > blitInfo.dstOffsets[0].x;
+      bool overlapsV = blitInfo.srcOffsets[0].y < blitInfo.dstOffsets[1].y && blitInfo.srcOffsets[1].y > blitInfo.dstOffsets[0].y;
+      if (unlikely(pSourceSurface == pDestSurface && overlapsH && overlapsV))
+        return D3DERR_INVALIDCALL;
+
       // D3D9Ex allows StretchRect to regular (non-RT) textures if it is a simple copy.
       bool isCopy = m_d3dCompatibility.test(D3DCompatibility::D3D9Ex)
         && pSourceRect == nullptr && pDestRect == nullptr // Yes, the rects have to be null. Even passing a rect that is the same size as the texture is invalid.
