@@ -989,14 +989,14 @@ namespace dxvk {
                               || m_validTextures.find(pTexture) != m_validTextures.end();
     D3D8Texture2D* tex = isValidTexture ? static_cast<D3D8Texture2D*>(pTexture) : nullptr;
 
-    // Splinter Cell: Force perspective divide when a shadow map is bound to slot 0
-    if (unlikely(m_d3d8Options.shadowPerspectiveDivide && Stage == 0)) {
+    // Splinter Cell: Force perspective divide when a shadow map is bound
+    if (unlikely(m_d3d8Options.shadowPerspectiveDivide)) {
       if (tex) {
         D3DSURFACE_DESC surf;
         tex->GetLevelDesc(0, &surf);
         if (IsDepthStencilFormat(surf.Format)) {
-          // If we bound a depth texture to stage 0 then we need to set the projected flag for stage 0 and 1
-          // Stage 1 is a non-depth light cookie texture but still requires perspective divide to work
+          // If we've bound a depth texture, then we need to set the projected flag for stage 0 and 1
+          // Stage 0 and 1 can be non-depth light cookie textures, but still require perspective divide
           GetD3D9()->SetTextureStageState(0, d3d9::D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_PROJECTED);
           GetD3D9()->SetTextureStageState(1, d3d9::D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_PROJECTED);
           m_shadowPerspectiveDivide = true;
